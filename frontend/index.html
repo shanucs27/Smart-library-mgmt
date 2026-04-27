@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartLIB – AI Smart Library</title>
+  <meta name="description" content="SmartLIB: An AI-powered digital library with smart recommendations, personalized dictionary, and reading analytics.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0d1117;
+      --accent: #00d1ff;
+      --accent2: #a78bfa;
+      --card-bg: #161b22;
+      --text-main: #e6edf3;
+      --text-muted: #8b949e;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg-dark); color: var(--text-main); }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 5%; background: rgba(13,17,23,0.95);
+      backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 1000;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.6rem; font-weight: 700; color: var(--text-main); text-decoration: none; }
+    .logo span { color: var(--accent); }
+    .navbar input {
+      flex-grow: 0.4; margin: 0 2rem; padding: 0.5rem 1.2rem;
+      border-radius: 20px; border: 1px solid var(--border);
+      background: var(--card-bg); color: var(--text-main);
+      outline: none; font-size: 0.9rem;
+    }
+    nav a {
+      color: var(--text-muted); text-decoration: none; margin-left: 1.5rem;
+      font-size: 0.9rem; transition: color 0.2s;
+    }
+    nav a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 90vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at top left, rgba(0,209,255,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at bottom right, rgba(167,139,250,0.12) 0%, transparent 60%);
+      text-align: center; padding: 4rem 2rem;
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+    .hero h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2.5rem; }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      padding: 0.8rem 2rem; border-radius: 30px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #000; font-weight: 600; font-size: 1rem; transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,209,255,0.35); }
+    .btn-outline {
+      padding: 0.8rem 2rem; border-radius: 30px; border: 1px solid var(--accent);
+      background: transparent; color: var(--accent); font-weight: 600; font-size: 1rem;
+      cursor: pointer; transition: all 0.2s; text-decoration: none;
+    }
+    .btn-outline:hover { background: rgba(0,209,255,0.1); }
+
+    /* ── SECTIONS ── */
+    .section { padding: 5rem 5%; }
+    .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 2rem; }
+    .section-title span { color: var(--accent); }
+
+    /* ── BOOK GRID ── */
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.5rem; }
+    .book-card {
+      background: var(--card-bg); border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); transition: transform 0.3s, box-shadow 0.3s; cursor: pointer;
+    }
+    .book-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .book-card img { width: 100%; height: 220px; object-fit: cover; background: #1c2128; display: block; }
+    .book-card .info { padding: 0.8rem; }
+    .book-card h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .book-card p { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ── AI FEATURES ── */
+    .ai-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
+    .ai-box {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.5rem; font-size: 1rem; font-weight: 500;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .ai-box:hover { border-color: var(--accent); transform: translateY(-4px); }
+
+    /* ── DICTIONARY ── */
+    .dict-section { background: var(--card-bg); border-radius: 16px; padding: 2.5rem; border: 1px solid var(--border); max-width: 650px; margin: 0 auto; }
+    .dict-row { display: flex; gap: 0.8rem; margin-bottom: 1.2rem; }
+    .dict-row input {
+      flex: 1; padding: 0.75rem 1.2rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-dark);
+      color: var(--text-main); font-size: 1rem; outline: none;
+    }
+    .dict-row input:focus { border-color: var(--accent); }
+    .dict-row button {
+      padding: 0.75rem 1.5rem; border-radius: 10px; border: none;
+      background: var(--accent); color: #000; font-weight: 600; cursor: pointer;
+    }
+    #dictResult { color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; padding-top: 1rem; border-top: 1px solid var(--border); display: none; }
+    #dictResult strong { color: var(--accent); font-size: 1.3rem; display: block; margin-bottom: 0.4rem; }
+
+    /* ── RECOMMENDATION ── */
+    .rec-section { background: linear-gradient(135deg, #161b22, #1c2128); border-radius: 16px; padding: 2.5rem; border: 1px solid var(--border); }
+    .rec-controls { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1.2rem 0; }
+    .rec-controls input {
+      flex: 1; min-width: 200px; padding: 0.75rem 1.2rem;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-dark); color: var(--text-main); font-size: 1rem; outline: none;
+    }
+    .rec-controls input:focus { border-color: var(--accent); }
+    .rec-controls button {
+      padding: 0.75rem 1.5rem; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #000; font-weight: 700; cursor: pointer; transition: transform 0.2s;
+    }
+    .rec-controls button:hover { transform: scale(1.03); }
+    .rec-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .rec-card { background: var(--card-bg); border-radius: 10px; padding: 0.8rem; border: 1px solid var(--border); text-align: center; font-size: 0.82rem; }
+    .rec-card img { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; margin-bottom: 0.5rem; background: #1c2128; }
+    #recStatus { color: var(--text-muted); font-style: italic; font-size: 0.9rem; margin-top: 0.5rem; }
+
+    /* ── FOOTER ── */
+    footer { text-align: center; padding: 2rem; color: var(--text-muted); border-top: 1px solid var(--border); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <a href="index.html" class="logo">Smart<span>LIB</span></a>
+  <input type="text" placeholder="Search books, authors, topics..." id="globalSearch">
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="books.html">Books</a>
+    <a href="ai_reader.html">AI Reader</a>
+    <a href="dictionary.html">Dictionary</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h1>Your <span>AI-Powered</span><br>Digital Library</h1>
+    <p>Read • Learn • Summarize • Discover — all in one place.</p>
+    <div class="hero-btns">
+      <a href="books.html" class="btn-primary">Explore Library</a>
+      <a href="login.html" class="btn-outline">Sign In</a>
+    </div>
+  </div>
+</section>
+
+<!-- POPULAR BOOKS (from backend) -->
+<section class="section">
+  <h2 class="section-title">📚 Featured <span>Books</span></h2>
+  <div class="book-grid" id="featuredBooks">
+    <p style="color:#8b949e;">Loading books...</p>
+  </div>
+</section>
+
+<!-- AI FEATURES -->
+<section class="section" style="background: rgba(22,27,34,0.6);">
+  <h2 class="section-title">🤖 AI Smart <span>Features</span></h2>
+  <div class="ai-grid">
+    <div class="ai-box">📚 AI Book Recommendation</div>
+    <div class="ai-box">🧠 Personalized Dictionary</div>
+    <div class="ai-box">💬 Chat with a Book</div>
+    <div class="ai-box">📝 Auto Summary</div>
+    <div class="ai-box">🎧 Text to Speech</div>
+    <div class="ai-box">📊 Reading Analytics</div>
+  </div>
+</section>
+
+<!-- DICTIONARY -->
+<section class="section">
+  <h2 class="section-title" style="text-align:center;">📖 Smart <span>Dictionary</span></h2>
+  <div class="dict-section">
+    <div class="dict-row">
+      <input type="text" id="wordInput" placeholder="Enter a word (e.g. Algorithm, Library...)">
+      <button onclick="lookupWord()">Lookup</button>
+    </div>
+    <div id="dictResult"></div>
+  </div>
+</section>
+
+<!-- AI BOOK RECOMMENDATION -->
+<section class="section">
+  <div class="rec-section">
+    <h2 class="section-title">🎯 AI Book <span>Recommendation</span></h2>
+    <p style="color:#8b949e; margin-top:-1rem; margin-bottom:0.5rem;">Enter your interest and let AI find the best books for you.</p>
+    <div class="rec-controls">
+      <input type="text" id="interestInput" placeholder="e.g. AI, Programming, Mystery...">
+      <button onclick="getRecommendations()">Get Recommendations</button>
+    </div>
+    <div id="recStatus"></div>
+    <div class="rec-results" id="recResults"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 SmartLIB | AI Smart Library System</p>
+</footer>
+
+<script>
+  const API = "http://localhost:3000";
+
+  // ── Load Featured Books from Backend ──
+  async function loadFeaturedBooks() {
+    const container = document.getElementById("featuredBooks");
+    try {
+      const res = await fetch(`${API}/books`);
+      const books = await res.json();
+      container.innerHTML = "";
+      books.forEach(book => {
+        const card = document.createElement("div");
+        card.className = "book-card";
+        card.innerHTML = `
+          <img src="${book.cover || 'https://via.placeholder.com/160x220?text=No+Cover'}" alt="${book.title}" onerror="this.src='https://picsum.photos/seed/${book.id}/160/220'">
+          <div class="info">
+            <h4>${book.title}</h4>
+            <p>${book.author}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    } catch (e) {
+      container.innerHTML = `<p style="color:#f87171;">⚠️ Could not load books. Make sure the backend is running on port 3000.</p>`;
+    }
+  }
+
+  // ── Dictionary Lookup ──
+  async function lookupWord() {
+    const word = document.getElementById("wordInput").value.trim();
+    const resultEl = document.getElementById("dictResult");
+    if (!word) { resultEl.style.display = "block"; resultEl.innerHTML = "<em>Please enter a word.</em>"; return; }
+
+    resultEl.innerHTML = "<em>Looking up...</em>"; resultEl.style.display = "block";
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+      const data = await res.json();
+      if (data.title === "No Definitions Found") throw new Error("not found");
+      const entry = data[0];
+      const def = entry.meanings[0].definitions[0];
+      resultEl.innerHTML = `
+        <strong>${entry.word}</strong>
+        <span style="color:#a78bfa; font-size:0.85rem;">${entry.phonetic || ""}</span><br>
+        <em style="color:#8b949e; font-size:0.8rem;">${entry.meanings[0].partOfSpeech}</em>
+        <p style="margin-top:0.5rem;">${def.definition}</p>
+        ${def.example ? `<p style="color:#8b949e; font-size:0.85rem; border-left:3px solid #00d1ff; padding-left:0.8rem; margin-top:0.5rem;">"${def.example}"</p>` : ""}
+      `;
+    } catch {
+      resultEl.innerHTML = `<em style="color:#f87171;">Word not found. Try another one!</em>`;
+    }
+  }
+
+  document.getElementById("wordInput").addEventListener("keydown", e => { if (e.key === "Enter") lookupWord(); });
+
+  // ── AI Book Recommendation (via backend) ──
+  async function getRecommendations() {
+    const genre = document.getElementById("interestInput").value.trim();
+    const container = document.getElementById("recResults");
+    const status = document.getElementById("recStatus");
+    if (!genre) { status.textContent = "Please enter an interest or genre."; return; }
+
+    status.textContent = "🔍 Finding recommendations...";
+    container.innerHTML = "";
+
+    try {
+      const res = await fetch(`${API}/recommend?genre=${encodeURIComponent(genre)}`);
+      const books = await res.json();
+      status.textContent = "";
+      if (books.length === 0) { status.textContent = "No books found for that interest. Try: Programming, Technology, Mystery."; return; }
+
+      books.forEach(book => {
+        const card = document.createElement("div");
+        card.className = "rec-card";
+        card.innerHTML = `
+          <img src="${book.cover || `https://picsum.photos/seed/${book.id}/150/200`}" alt="${book.title}" onerror="this.src='https://picsum.photos/seed/${book.id}/150/200'">
+          <strong>${book.title}</strong><br>
+          <span style="color:#8b949e;">${book.author}</span>
+        `;
+        container.appendChild(card);
+      });
+    } catch {
+      status.textContent = "⚠️ Backend not reachable. Please start the server.";
+    }
+  }
+
+  document.getElementById("interestInput").addEventListener("keydown", e => { if (e.key === "Enter") getRecommendations(); });
+
+  // ── Global Search (redirect to books page) ──
+  document.getElementById("globalSearch").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      const q = e.target.value.trim();
+      if (q) window.location.href = `books.html?search=${encodeURIComponent(q)}`;
+    }
+  });
+
+  // Init
+  loadFeaturedBooks();
+</script>
+
+</body>
+</html>

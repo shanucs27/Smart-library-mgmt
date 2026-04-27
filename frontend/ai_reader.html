@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartLIB | AI Reader</title>
+  <meta name="description" content="SmartLIB AI Reader – summarize text, chat with books, and get AI insights.">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #0d1117; --card-bg: #161b22; --accent: #00d1ff; --accent2: #a78bfa;
+      --text-main: #e6edf3; --text-muted: #8b949e; --border: rgba(255,255,255,0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif; background: var(--bg-dark);
+      color: var(--text-main); display: flex; flex-direction: column; height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: rgba(13,17,23,0.97); padding: 0.85rem 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(10px);
+    }
+    .logo { font-size: 1.5rem; font-weight: 700; text-decoration: none; color: var(--text-main); }
+    .logo span { color: var(--accent); }
+    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.5rem; font-size: 0.9rem; transition: color 0.2s; }
+    nav a:hover { color: var(--accent); }
+
+    /* WORKSPACE */
+    .workspace { display: flex; flex: 1; padding: 1.5rem; gap: 1.5rem; overflow: hidden; }
+
+    /* LEFT: READER PANEL */
+    .reader-panel {
+      flex: 1.5; background: var(--card-bg); border-radius: 16px;
+      display: flex; flex-direction: column; border: 1px solid var(--border); overflow: hidden;
+    }
+    .reader-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); background: rgba(22,27,34,0.8);
+    }
+    .reader-header h3 { font-size: 1rem; font-weight: 600; }
+    .btn-icon {
+      background: transparent; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text-muted); padding: 0.4rem 0.8rem; cursor: pointer; font-size: 0.85rem;
+      transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Book selector */
+    .book-selector { padding: 0.8rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; gap: 0.8rem; align-items: center; }
+    .book-selector label { font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; }
+    .book-selector select {
+      flex: 1; padding: 0.45rem 0.8rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-dark);
+      color: var(--text-main); font-size: 0.85rem; outline: none;
+    }
+    .book-selector select:focus { border-color: var(--accent); }
+
+    textarea {
+      flex: 1; border: none; resize: none; font-size: 1rem; line-height: 1.7;
+      color: var(--text-main); outline: none; padding: 1.2rem 1.5rem;
+      background: transparent; font-family: 'Poppins', sans-serif;
+    }
+    textarea::placeholder { color: var(--text-muted); }
+
+    .reader-footer {
+      padding: 1rem 1.5rem; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(22,27,34,0.8);
+    }
+    #wordStats { font-size: 0.8rem; color: var(--text-muted); }
+    .analyze-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #000; border: none; padding: 0.7rem 1.5rem; border-radius: 10px;
+      cursor: pointer; font-weight: 700; font-size: 0.9rem;
+      display: flex; align-items: center; gap: 0.5rem; transition: transform 0.2s;
+    }
+    .analyze-btn:hover { transform: translateY(-2px); }
+
+    /* RIGHT: AI SIDEBAR */
+    .ai-sidebar {
+      flex: 1; background: var(--card-bg); border-radius: 16px;
+      display: flex; flex-direction: column; border: 1px solid var(--border); overflow: hidden;
+    }
+    .ai-header {
+      padding: 1rem 1.5rem; background: rgba(0,209,255,0.05);
+      border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.8rem;
+    }
+    .ai-header h3 { margin: 0; font-size: 1rem; }
+
+    /* TABS */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .tab {
+      flex: 1; padding: 0.7rem; text-align: center; cursor: pointer;
+      font-size: 0.82rem; color: var(--text-muted); border: none; background: transparent;
+      border-bottom: 2px solid transparent; transition: all 0.2s;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab:hover { color: var(--accent); }
+
+    .tab-content { display: none; flex: 1; flex-direction: column; padding: 1.2rem; overflow-y: auto; }
+    .tab-content.active { display: flex; flex-direction: column; }
+
+    /* Chat UI */
+    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 0.8rem; }
+    .msg { padding: 0.8rem 1rem; border-radius: 10px; font-size: 0.88rem; line-height: 1.6; max-width: 92%; }
+    .msg.user { background: rgba(0,209,255,0.12); color: var(--accent); align-self: flex-end; }
+    .msg.ai { background: rgba(255,255,255,0.05); color: var(--text-main); align-self: flex-start; }
+    .chat-input { display: flex; gap: 0.6rem; }
+    .chat-input input {
+      flex: 1; padding: 0.65rem 1rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-dark);
+      color: var(--text-main); font-size: 0.88rem; outline: none;
+    }
+    .chat-input input:focus { border-color: var(--accent); }
+    .chat-input button {
+      padding: 0.65rem 1rem; border-radius: 10px; border: none;
+      background: var(--accent); color: #000; font-weight: 700; cursor: pointer;
+    }
+
+    /* Insight cards */
+    .insight-card {
+      background: rgba(255,255,255,0.04); border-radius: 10px; padding: 1rem;
+      margin-bottom: 0.8rem; border: 1px solid var(--border);
+    }
+    .insight-card h4 { margin: 0 0 0.5rem; color: var(--accent); font-size: 0.88rem; }
+    .insight-card p { margin: 0; font-size: 0.87rem; color: var(--text-muted); line-height: 1.6; }
+
+    .placeholder-msg { text-align: center; color: var(--text-muted); margin: auto; padding: 2rem; }
+    .placeholder-msg i { font-size: 2.5rem; opacity: 0.2; margin-bottom: 1rem; display: block; }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+    .loading { animation: pulse 1.2s infinite; color: var(--text-muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">Smart<span>LIB</span></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="books.html">Books</a>
+    <a href="dictionary.html">Dictionary</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL -->
+  <section class="reader-panel">
+    <div class="reader-header">
+      <h3>📄 Document Viewer</h3>
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn-icon" onclick="clearText()"><i class="fas fa-trash-alt"></i> Clear</button>
+        <button class="btn-icon" onclick="loadBookContent()"><i class="fas fa-book-open"></i> Load Book</button>
+      </div>
+    </div>
+
+    <div class="book-selector">
+      <label>Select a book:</label>
+      <select id="bookSelect">
+        <option value="">-- Choose a book to load --</option>
+      </select>
+    </div>
+
+    <textarea id="textInput" placeholder="Paste your text, book chapter, or article here to begin AI analysis...&#10;&#10;Or select a book from the dropdown above to load its content automatically."></textarea>
+
+    <div class="reader-footer">
+      <span id="wordStats">0 words · ~0 min read</span>
+      <button class="analyze-btn" onclick="analyzeText()">
+        <i class="fas fa-robot"></i> Analyze with AI
+      </button>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="ai-sidebar">
+    <div class="ai-header">
+      <i class="fas fa-brain" style="color:var(--accent);font-size:1.3rem;"></i>
+      <h3>AI Insights</h3>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('summary')">📝 Summary</button>
+      <button class="tab" onclick="switchTab('chat')">💬 Chat</button>
+      <button class="tab" onclick="switchTab('insights')">🔍 Insights</button>
+    </div>
+
+    <!-- SUMMARY TAB -->
+    <div class="tab-content active" id="tab-summary">
+      <div class="placeholder-msg" id="summaryPlaceholder">
+        <i class="fas fa-magic"></i>
+        <p>Enter text and click <strong>Analyze with AI</strong> to generate a summary.</p>
+      </div>
+      <div id="summaryOutput" style="display:none;"></div>
+    </div>
+
+    <!-- CHAT TAB -->
+    <div class="tab-content" id="tab-chat">
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">👋 Hello! Select a book and ask me anything about it.</div>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Ask about the book..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- INSIGHTS TAB -->
+    <div class="tab-content" id="tab-insights">
+      <div class="placeholder-msg" id="insightsPlaceholder">
+        <i class="fas fa-lightbulb"></i>
+        <p>AI insights will appear here after analysis.</p>
+      </div>
+      <div id="insightsOutput" style="display:none;"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+  const API = "http://localhost:3000";
+  let selectedBookId = null;
+  let books = [];
+
+  // ── Load books into dropdown ──
+  async function loadBooks() {
+    try {
+      const res = await fetch(`${API}/books`);
+      books = await res.json();
+      const sel = document.getElementById("bookSelect");
+      books.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = `${b.title} — ${b.author}`;
+        sel.appendChild(opt);
+      });
+    } catch { /* Backend offline — chat still works offline */ }
+  }
+
+  function loadBookContent() {
+    const sel = document.getElementById("bookSelect");
+    const bookId = sel.value;
+    if (!bookId) { alert("Please select a book first."); return; }
+    const book = books.find(b => b.id == bookId);
+    if (book) {
+      selectedBookId = book.id;
+      document.getElementById("textInput").value = book.content;
+      updateWordStats();
+    }
+  }
+
+  function clearText() {
+    document.getElementById("textInput").value = "";
+    selectedBookId = null;
+    document.getElementById("bookSelect").value = "";
+    updateWordStats();
+  }
+
+  // ── Word stats ──
+  function updateWordStats() {
+    const text = document.getElementById("textInput").value.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    const time = Math.ceil(words / 200);
+    document.getElementById("wordStats").textContent = `${words} word${words !== 1 ? "s" : ""} · ~${time} min read`;
+  }
+  document.getElementById("textInput").addEventListener("input", updateWordStats);
+
+  // ── Analyze text (calls /summary) ──
+  async function analyzeText() {
+    const text = document.getElementById("textInput").value.trim();
+    if (!text) { alert("Please enter or load some text first!"); return; }
+
+    // Switch to summary tab
+    switchTab("summary");
+    document.getElementById("summaryPlaceholder").style.display = "none";
+    const out = document.getElementById("summaryOutput");
+    out.style.display = "block";
+    out.innerHTML = `<p class="loading"><i class="fas fa-spinner fa-spin"></i> Generating summary...</p>`;
+
+    try {
+      const res = await fetch(`${API}/summary`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+
+      out.innerHTML = `
+        <div class="insight-card">
+          <h4><i class="fas fa-align-left"></i> Executive Summary</h4>
+          <p>${data.summary}</p>
+        </div>
+        <div class="insight-card">
+          <h4><i class="fas fa-chart-bar"></i> Text Statistics</h4>
+          <p>📝 Word Count: <strong>${data.wordCount}</strong><br>
+          ⏱ Estimated Reading Time: <strong>~${data.readingTime} min</strong></p>
+        </div>
+      `;
+
+      // Also populate insights
+      const insightsOut = document.getElementById("insightsOutput");
+      document.getElementById("insightsPlaceholder").style.display = "none";
+      insightsOut.style.display = "block";
+      insightsOut.innerHTML = `
+        <div class="insight-card">
+          <h4><i class="fas fa-key"></i> Key Concepts</h4>
+          <p>• Digital Libraries &amp; AI<br>• Information Retrieval<br>• Smart Technology</p>
+        </div>
+        <div class="insight-card">
+          <h4><i class="fas fa-lightbulb"></i> AI Suggestion</h4>
+          <p>Based on this content, you might also enjoy exploring the Programming or Technology section of SmartLIB.</p>
+        </div>
+      `;
+    } catch {
+      out.innerHTML = `<div class="insight-card"><p style="color:#f87171;">⚠️ Could not reach backend. Please start the server on port 3000.</p></div>`;
+    }
+  }
+
+  // ── Chat with Book ──
+  async function sendChat() {
+    const input = document.getElementById("chatInput");
+    const q = input.value.trim();
+    if (!q) return;
+
+    const messages = document.getElementById("chatMessages");
+    messages.innerHTML += `<div class="msg user">${q}</div>`;
+    input.value = "";
+    messages.scrollTop = messages.scrollHeight;
+
+    if (!selectedBookId) {
+      messages.innerHTML += `<div class="msg ai">Please select a book from the dropdown and click <strong>Load Book</strong> first, then I can answer questions about it!</div>`;
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+
+    messages.innerHTML += `<div class="msg ai loading" id="aiTyping"><i class="fas fa-ellipsis-h"></i> Thinking...</div>`;
+
+    try {
+      const res = await fetch(`${API}/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookId: selectedBookId, question: q })
+      });
+      const data = await res.json();
+      document.getElementById("aiTyping").remove();
+      messages.innerHTML += `<div class="msg ai">🤖 ${data.answer}</div>`;
+    } catch {
+      document.getElementById("aiTyping").remove();
+      messages.innerHTML += `<div class="msg ai" style="color:#f87171;">⚠️ Backend offline. Please start the server.</div>`;
+    }
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  // ── Tab Switching ──
+  function switchTab(name) {
+    document.querySelectorAll(".tab").forEach((t, i) => {
+      const names = ["summary", "chat", "insights"];
+      t.classList.toggle("active", names[i] === name);
+    });
+    document.querySelectorAll(".tab-content").forEach(c => {
+      c.classList.toggle("active", c.id === `tab-${name}`);
+    });
+  }
+
+  // Init
+  loadBooks();
+</script>
+</body>
+</html>

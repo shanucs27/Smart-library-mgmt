@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartLIB | AI Dictionary</title>
+  <meta name="description" content="SmartLIB personalized dictionary – look up words, hear pronunciations, and save to your word list.">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #0d1117; --card-bg: #161b22; --accent: #00d1ff; --accent2: #a78bfa;
+      --text-main: #e6edf3; --text-muted: #8b949e; --border: rgba(255,255,255,0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: rgba(13,17,23,0.97); padding: 1rem 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(10px);
+    }
+    .logo { font-size: 1.5rem; font-weight: 700; text-decoration: none; color: var(--text-main); }
+    .logo span { color: var(--accent); }
+    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.5rem; font-size: 0.9rem; transition: color 0.2s; }
+    nav a:hover { color: var(--accent); }
+
+    .main { flex: 1; display: flex; gap: 2rem; padding: 3rem 5%; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+    /* LEFT: Search Panel */
+    .search-panel { flex: 1.2; }
+    .search-panel h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .search-panel h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .search-panel p { color: var(--text-muted); margin-bottom: 2rem; }
+
+    .search-box {
+      display: flex; gap: 0.8rem; margin-bottom: 2rem;
+    }
+    .search-box input {
+      flex: 1; padding: 1rem 1.5rem; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--card-bg);
+      color: var(--text-main); font-size: 1rem; outline: none; transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box button {
+      padding: 1rem 1.5rem; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #000; font-weight: 700; cursor: pointer; transition: transform 0.2s;
+    }
+    .search-box button:hover { transform: scale(1.04); }
+
+    /* Result Card */
+    #resultCard { display: none; }
+    .result-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 1.5rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border);
+    }
+    .word-big { font-size: 2.5rem; font-weight: 700; }
+    .phonetic-text { color: var(--accent); font-size: 1rem; margin-top: 0.3rem; }
+    .speak-btn {
+      background: rgba(0,209,255,0.1); border: 1px solid rgba(0,209,255,0.25);
+      border-radius: 50%; width: 48px; height: 48px; cursor: pointer;
+      color: var(--accent); font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .speak-btn:hover { background: rgba(0,209,255,0.2); }
+
+    .meaning-section { margin-bottom: 1.5rem; }
+    .pos-tag {
+      display: inline-block; background: rgba(167,139,250,0.12); color: var(--accent2);
+      font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 20px;
+      margin-bottom: 0.75rem; text-transform: capitalize;
+    }
+    .definition-text { font-size: 1rem; line-height: 1.7; color: var(--text-main); margin-bottom: 0.5rem; }
+    .example-text {
+      font-size: 0.88rem; color: var(--text-muted); border-left: 3px solid var(--accent);
+      padding-left: 1rem; font-style: italic; margin-top: 0.5rem;
+    }
+
+    .save-btn {
+      background: transparent; border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text-muted); padding: 0.6rem 1.2rem; cursor: pointer; font-size: 0.85rem;
+      transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .save-btn:hover { border-color: #4ade80; color: #4ade80; }
+
+    /* RIGHT: Saved Words */
+    .saved-panel { flex: 0.6; }
+    .saved-panel h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .word-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .word-chip {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 1rem; cursor: pointer; transition: all 0.2s;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;
+    }
+    .word-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .remove-chip { color: var(--text-muted); background: none; border: none; cursor: pointer; font-size: 0.8rem; }
+    .remove-chip:hover { color: #f87171; }
+    .empty-msg { color: var(--text-muted); font-size: 0.88rem; font-style: italic; }
+
+    /* Loading */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 0.5rem; }
+
+    /* Error/Status */
+    #statusMsg { padding: 1rem; border-radius: 10px; margin-bottom: 1rem; font-size: 0.88rem; display: none; }
+    #statusMsg.error { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: #f87171; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">Smart<span>LIB</span></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="books.html">Books</a>
+    <a href="ai_reader.html">AI Reader</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<main class="main">
+  <!-- LEFT: Dictionary Search -->
+  <section class="search-panel">
+    <h1>Smart <span>Dictionary</span></h1>
+    <p>Look up any word – meanings, phonetics, examples, and audio pronunciation.</p>
+
+    <div class="search-box">
+      <input type="text" id="wordInput" placeholder="Enter a word (e.g. Algorithm, Cognition...)" autofocus>
+      <button onclick="searchWord()"><i class="fas fa-search"></i></button>
+    </div>
+
+    <div id="statusMsg"></div>
+
+    <div id="resultCard">
+      <div class="result-header">
+        <div>
+          <div class="word-big" id="displayWord">—</div>
+          <div class="phonetic-text" id="displayPhonetic"></div>
+        </div>
+        <button class="speak-btn" id="speakBtn" onclick="playAudio()" title="Listen">
+          <i class="fas fa-volume-up"></i>
+        </button>
+      </div>
+
+      <div id="meaningsContainer"></div>
+
+      <button class="save-btn" onclick="saveWord()">
+        <i class="fas fa-bookmark"></i> Save to My Words
+      </button>
+    </div>
+  </section>
+
+  <!-- RIGHT: Saved Words -->
+  <aside class="saved-panel">
+    <h3><i class="fas fa-bookmark" style="color:var(--accent);"></i> My Word List</h3>
+    <div class="word-list" id="wordList">
+      <p class="empty-msg">No saved words yet. Search and save words to build your vocabulary!</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+  let audioUrl = null;
+  let currentWord = "";
+  const savedWords = JSON.parse(localStorage.getItem("smartlibWords") || "[]");
+
+  function showStatus(type, msg) {
+    const el = document.getElementById("statusMsg");
+    el.className = type;
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  function hideStatus() {
+    document.getElementById("statusMsg").style.display = "none";
+  }
+
+  async function searchWord() {
+    const word = document.getElementById("wordInput").value.trim();
+    if (!word) return;
+    currentWord = word;
+    hideStatus();
+
+    const resultCard = document.getElementById("resultCard");
+    resultCard.style.display = "none";
+
+    document.getElementById("displayWord").innerHTML = `<span class="spinner"></span> Searching...`;
+    resultCard.style.display = "block";
+
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+      const data = await res.json();
+
+      if (data.title === "No Definitions Found") {
+        resultCard.style.display = "none";
+        showStatus("error", `❌ "${word}" was not found. Please check the spelling and try again.`);
+        return;
+      }
+
+      const entry = data[0];
+      document.getElementById("displayWord").textContent = entry.word;
+      document.getElementById("displayPhonetic").textContent = entry.phonetic || "";
+
+      // Audio
+      audioUrl = null;
+      for (const p of (entry.phonetics || [])) {
+        if (p.audio) { audioUrl = p.audio; break; }
+      }
+
+      // Meanings
+      const container = document.getElementById("meaningsContainer");
+      container.innerHTML = "";
+      entry.meanings.slice(0, 3).forEach(meaning => {
+        const def = meaning.definitions[0];
+        container.innerHTML += `
+          <div class="meaning-section">
+            <span class="pos-tag">${meaning.partOfSpeech}</span>
+            <p class="definition-text">${def.definition}</p>
+            ${def.example ? `<p class="example-text">"${def.example}"</p>` : ""}
+          </div>
+        `;
+      });
+
+    } catch {
+      resultCard.style.display = "none";
+      showStatus("error", "⚠️ Could not fetch definition. Please check your internet connection.");
+    }
+  }
+
+  document.getElementById("wordInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") searchWord();
+  });
+
+  function playAudio() {
+    if (audioUrl) {
+      new Audio(audioUrl).play();
+    } else {
+      // Fallback to browser TTS
+      const utter = new SpeechSynthesisUtterance(document.getElementById("displayWord").textContent);
+      speechSynthesis.speak(utter);
+    }
+  }
+
+  function saveWord() {
+    const w = document.getElementById("displayWord").textContent;
+    if (!w || w === "—" || savedWords.includes(w)) return;
+    savedWords.push(w);
+    localStorage.setItem("smartlibWords", JSON.stringify(savedWords));
+    renderSavedWords();
+  }
+
+  function removeWord(word) {
+    const idx = savedWords.indexOf(word);
+    if (idx > -1) { savedWords.splice(idx, 1); localStorage.setItem("smartlibWords", JSON.stringify(savedWords)); }
+    renderSavedWords();
+  }
+
+  function renderSavedWords() {
+    const list = document.getElementById("wordList");
+    if (savedWords.length === 0) {
+      list.innerHTML = `<p class="empty-msg">No saved words yet. Search and save words to build your vocabulary!</p>`;
+      return;
+    }
+    list.innerHTML = savedWords.map(w => `
+      <div class="word-chip" onclick="loadWord('${w}')">
+        <span>${w}</span>
+        <button class="remove-chip" onclick="event.stopPropagation(); removeWord('${w}')"><i class="fas fa-times"></i></button>
+      </div>
+    `).join("");
+  }
+
+  function loadWord(word) {
+    document.getElementById("wordInput").value = word;
+    searchWord();
+  }
+
+  renderSavedWords();
+</script>
+</body>
+</html>

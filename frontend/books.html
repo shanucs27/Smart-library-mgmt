@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartLIB | All Books</title>
+  <meta name="description" content="Browse the full SmartLIB digital library catalog. Search by title, author, or genre.">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0d1117; --card-bg: #161b22; --accent: #00d1ff;
+      --text-main: #e6edf3; --text-muted: #8b949e; --border: rgba(255,255,255,0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg-dark); color: var(--text-main); min-height: 100vh; }
+
+    /* HEADER */
+    header {
+      background: rgba(13,17,23,0.97); padding: 1rem 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .logo { font-size: 1.5rem; font-weight: 700; color: var(--text-main); text-decoration: none; }
+    .logo span { color: var(--accent); }
+    .search-bar {
+      flex-grow: 0.45; padding: 0.6rem 1.2rem; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--card-bg);
+      color: var(--text-main); font-size: 0.9rem; outline: none;
+    }
+    .search-bar:focus { border-color: var(--accent); }
+    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.5rem; font-size: 0.9rem; transition: color 0.2s; }
+    nav a:hover { color: var(--accent); }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex; gap: 0.6rem; flex-wrap: wrap;
+      padding: 1.5rem 5%; border-bottom: 1px solid var(--border);
+    }
+    .filter-btn {
+      padding: 0.4rem 1rem; border-radius: 20px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted); cursor: pointer;
+      font-size: 0.8rem; transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(0,209,255,0.12); color: var(--accent); border-color: var(--accent);
+    }
+
+    /* CONTAINER */
+    .container { max-width: 1300px; margin: 2rem auto; padding: 0 5%; }
+    .section-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .section-title span { color: var(--accent); }
+    #bookCount { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+    /* BOOK GRID */
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1.5rem; }
+    .book-card {
+      background: var(--card-bg); border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      cursor: pointer; display: flex; flex-direction: column;
+    }
+    .book-card:hover {
+      transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border-color: rgba(0,209,255,0.3);
+    }
+    .book-cover { width: 100%; height: 260px; object-fit: cover; background: #1c2128; display: block; }
+    .book-info { padding: 0.85rem; flex-grow: 1; }
+    .book-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .book-author { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.6rem; }
+    .book-tag {
+      background: rgba(0,209,255,0.1); color: var(--accent);
+      font-size: 0.68rem; padding: 3px 8px; border-radius: 5px; font-weight: 600;
+    }
+
+    /* STATUS */
+    .status-msg { padding: 3rem; text-align: center; color: var(--text-muted); }
+    .status-msg .emoji { font-size: 3rem; display: block; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">Smart<span>LIB</span></a>
+  <input type="text" class="search-bar" id="searchInput" placeholder="Search books, authors, genres...">
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="ai_reader.html">AI Reader</a>
+    <a href="dictionary.html">Dictionary</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<div class="filter-bar" id="filterBar">
+  <button class="filter-btn active" onclick="filterByTag('All')">All</button>
+</div>
+
+<div class="container">
+  <h2 class="section-title">📚 Explore the <span>Library</span></h2>
+  <p id="bookCount"></p>
+  <div class="books-grid" id="bookContainer">
+    <div class="status-msg"><span class="emoji">⏳</span>Loading books from server...</div>
+  </div>
+</div>
+
+<script>
+  const API = "http://localhost:3000";
+
+  // All static + dynamic books merged
+  const staticBooks = [
+    {id:"s1", title:"Clean Code", author:"Robert C. Martin", tag:"Programming", cover:"https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg"},
+    {id:"s2", title:"The Pragmatic Programmer", author:"Andrew Hunt & David Thomas", tag:"Programming", cover:"https://covers.openlibrary.org/b/isbn/9780201616224-L.jpg"},
+    {id:"s3", title:"Introduction to Algorithms", author:"Cormen et al.", tag:"Algorithms", cover:"https://covers.openlibrary.org/b/isbn/9780262033848-L.jpg"},
+    {id:"s4", title:"Design Patterns", author:"Erich Gamma et al.", tag:"Software Design", cover:"https://covers.openlibrary.org/b/isbn/9780201633610-L.jpg"},
+    {id:"s5", title:"Eloquent JavaScript", author:"Marijn Haverbeke", tag:"JavaScript", cover:"https://covers.openlibrary.org/b/isbn/9781593279509-L.jpg"},
+    {id:"s6", title:"Java Complete Reference", author:"Herbert Schildt", tag:"Java", cover:"https://covers.openlibrary.org/b/isbn/9781260440232-L.jpg"},
+    {id:"s7", title:"Effective Java", author:"Joshua Bloch", tag:"Java", cover:"https://covers.openlibrary.org/b/isbn/9780134685991-L.jpg"},
+    {id:"s8", title:"Python Crash Course", author:"Eric Matthes", tag:"Python", cover:"https://covers.openlibrary.org/b/isbn/9781593276034-L.jpg"},
+    {id:"s9", title:"Automate the Boring Stuff", author:"Al Sweigart", tag:"Python", cover:"https://covers.openlibrary.org/b/isbn/9781593275990-L.jpg"},
+    {id:"s10", title:"Fluent Python", author:"Luciano Ramalho", tag:"Python", cover:"https://covers.openlibrary.org/b/isbn/9781491946008-L.jpg"},
+    {id:"s11", title:"Deep Learning", author:"Ian Goodfellow", tag:"AI", cover:"https://covers.openlibrary.org/b/isbn/9780262035613-L.jpg"},
+    {id:"s12", title:"Hands-On Machine Learning", author:"Aurelien Geron", tag:"AI", cover:"https://covers.openlibrary.org/b/isbn/9781492032649-L.jpg"},
+    {id:"s13", title:"AI: Modern Approach", author:"Russell & Norvig", tag:"AI", cover:"https://covers.openlibrary.org/b/isbn/9780136042594-L.jpg"},
+    {id:"s14", title:"Computer Networks", author:"Tanenbaum", tag:"Networking", cover:"https://covers.openlibrary.org/b/isbn/9780132126953-L.jpg"},
+    {id:"s15", title:"Operating System Concepts", author:"Silberschatz", tag:"OS", cover:"https://covers.openlibrary.org/b/isbn/9781118063330-L.jpg"},
+    {id:"s16", title:"Database System Concepts", author:"Korth", tag:"Database", cover:"https://covers.openlibrary.org/b/isbn/9780073523323-L.jpg"},
+    {id:"s17", title:"Learning React", author:"Alex Banks", tag:"Web Dev", cover:"https://covers.openlibrary.org/b/isbn/9781492051725-L.jpg"},
+    {id:"s18", title:"HTML & CSS", author:"Jon Duckett", tag:"Web Dev", cover:"https://covers.openlibrary.org/b/isbn/9781118008188-L.jpg"},
+    {id:"s19", title:"Grokking Algorithms", author:"Aditya Bhargava", tag:"Algorithms", cover:"https://covers.openlibrary.org/b/isbn/9781617292231-L.jpg"},
+    {id:"s20", title:"Linux Command Line", author:"William Shotts", tag:"Linux", cover:"https://covers.openlibrary.org/b/isbn/9781593273897-L.jpg"},
+    {id:"s21", title:"Kubernetes Up & Running", author:"Brendan Burns", tag:"DevOps", cover:"https://covers.openlibrary.org/b/isbn/9781492046530-L.jpg"},
+    {id:"s22", title:"Docker Deep Dive", author:"Nigel Poulton", tag:"DevOps", cover:"https://covers.openlibrary.org/b/isbn/9781521822807-L.jpg"},
+    {id:"s23", title:"Cybersecurity Essentials", author:"Charles Brooks", tag:"Security", cover:"https://covers.openlibrary.org/b/isbn/9781119362395-L.jpg"},
+    {id:"s24", title:"Code Complete", author:"Steve McConnell", tag:"Programming", cover:"https://covers.openlibrary.org/b/isbn/9780735619678-L.jpg"},
+    {id:"s25", title:"Refactoring", author:"Martin Fowler", tag:"Software Engineering", cover:"https://covers.openlibrary.org/b/isbn/9780134757599-L.jpg"},
+  ];
+
+  let allBooks = [...staticBooks];
+  let activeTag = "All";
+
+  async function loadBackendBooks() {
+    try {
+      const res = await fetch(`${API}/books`);
+      const backendBooks = await res.json();
+      const mapped = backendBooks.map(b => ({
+        id: `b${b.id}`, title: b.title, author: b.author,
+        tag: b.genre, cover: b.cover
+      }));
+      // Merge, avoid duplicates by title
+      const existingTitles = new Set(staticBooks.map(b => b.title.toLowerCase()));
+      const newBooks = mapped.filter(b => !existingTitles.has(b.title.toLowerCase()));
+      allBooks = [...newBooks, ...staticBooks];
+    } catch {
+      // Backend not running — just use static data
+    } finally {
+      buildFilters();
+      applyFilters();
+    }
+  }
+
+  function buildFilters() {
+    const tags = ["All", ...new Set(allBooks.map(b => b.tag))];
+    const bar = document.getElementById("filterBar");
+    bar.innerHTML = tags.map(t =>
+      `<button class="filter-btn ${t === activeTag ? 'active' : ''}" onclick="filterByTag('${t}')">${t}</button>`
+    ).join("");
+  }
+
+  function filterByTag(tag) {
+    activeTag = tag;
+    buildFilters();
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    let filtered = allBooks;
+    if (activeTag !== "All") filtered = filtered.filter(b => b.tag === activeTag);
+    if (q) filtered = filtered.filter(b =>
+      b.title.toLowerCase().includes(q) ||
+      b.author.toLowerCase().includes(q) ||
+      (b.tag || "").toLowerCase().includes(q)
+    );
+    displayBooks(filtered);
+  }
+
+  function displayBooks(bookList) {
+    const container = document.getElementById("bookContainer");
+    document.getElementById("bookCount").textContent = `Showing ${bookList.length} book${bookList.length !== 1 ? "s" : ""}`;
+
+    if (bookList.length === 0) {
+      container.innerHTML = `<div class="status-msg"><span class="emoji">🔍</span>No books found. Try a different search.</div>`;
+      return;
+    }
+    container.innerHTML = "";
+    bookList.forEach(book => {
+      const card = document.createElement("div");
+      card.className = "book-card";
+      card.innerHTML = `
+        <img src="${book.cover}" class="book-cover" alt="${book.title}"
+          onerror="this.src='https://picsum.photos/seed/${book.id}/175/260'">
+        <div class="book-info">
+          <p class="book-title">${book.title}</p>
+          <p class="book-author">${book.author}</p>
+          <span class="book-tag">${book.tag}</span>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  // Search event
+  document.getElementById("searchInput").addEventListener("keyup", applyFilters);
+
+  // Handle ?search= param from home page
+  const urlParams = new URLSearchParams(window.location.search);
+  const searchParam = urlParams.get("search");
+  if (searchParam) document.getElementById("searchInput").value = searchParam;
+
+  // Init
+  loadBackendBooks();
+</script>
+</body>
+</html>
